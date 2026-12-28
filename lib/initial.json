@@ -1,0 +1,278 @@
+[
+  {
+    "kind": "navigation",
+    "slug": "home",
+    "name": "Home",
+    "body": "",
+    "position": 0,
+    "active": true,
+    "link": "/"
+  },
+  {
+    "kind": "navigation",
+    "slug": "phones",
+    "name": "Phones",
+    "body": "",
+    "position": 1,
+    "active": true,
+    "link": "/phones"
+  },
+  {
+    "kind": "navigation",
+    "slug": "accessories",
+    "name": "Accessories",
+    "body": "",
+    "position": 2,
+    "active": true,
+    "link": "/accessories"
+  },
+  {
+    "kind": "navigation",
+    "slug": "repairs",
+    "name": "Repairs",
+    "body": "",
+    "position": 3,
+    "active": true,
+    "link": "/repairs"
+  },
+  {
+    "kind": "navigation",
+    "slug": "branches",
+    "name": "Branches",
+    "body": "",
+    "position": 4,
+    "active": true,
+    "link": "/branches"
+  },
+  {
+    "kind": "navigation",
+    "slug": "about",
+    "name": "About",
+    "body": "",
+    "position": 5,
+    "active": true,
+    "link": "/about"
+  },
+  {
+    "kind": "categories",
+    "slug": "iphones",
+    "name": "iPhones",
+    "body": "",
+    "position": 6,
+    "active": true,
+    "product_type": "phones"
+  },
+  {
+    "kind": "categories",
+    "slug": "android",
+    "name": "Android Phones",
+    "body": "",
+    "position": 7,
+    "active": true,
+    "product_type": "phones"
+  },
+  {
+    "kind": "categories",
+    "slug": "accessories",
+    "name": "Accessories",
+    "body": "",
+    "position": 8,
+    "active": true,
+    "product_type": "accessories"
+  },
+  {
+    "kind": "categories",
+    "slug": "audio",
+    "name": "Audio",
+    "body": "",
+    "position": 9,
+    "active": true,
+    "product_type": "accessories"
+  },
+  {
+    "kind": "categories",
+    "slug": "tablets",
+    "name": "Tablets",
+    "body": "",
+    "position": 10,
+    "active": true,
+    "product_type": "phones"
+  },
+  {
+    "kind": "branches",
+    "slug": "ambalangoda",
+    "name": "Ambalangoda",
+    "body": "",
+    "position": 11,
+    "active": true,
+    "address": "Polwatta Junction / Shopping Complex, Ambalangoda 80300",
+    "phone": "077 884 3171",
+    "alternate": "077 514 3171",
+    "confirmation": true
+  },
+  {
+    "kind": "branches",
+    "slug": "matara",
+    "name": "Matara",
+    "body": "",
+    "position": 12,
+    "active": true,
+    "address": "No. 138 Anagarika Dharmapala Road, Matara 81000",
+    "phone": "077 441 3272",
+    "hours": "Monday & Sunday 8:30 AM – 7:00 PM · Tuesday – Saturday 8:30 AM – 7:30 PM"
+  },
+  {
+    "kind": "homepage",
+    "slug": "hero",
+    "name": "Your next favourite device starts here.",
+    "body": "Explore smartphones, accessories and repairs at The චාජරේ by RamMuthu. Visit us in Ambalangoda or Matara, or ask about islandwide delivery.",
+    "position": 13,
+    "active": true
+  },
+  {
+    "kind": "homepage",
+    "slug": "why",
+    "name": "Why choose us?",
+    "body": "Talk directly with our teams in Ambalangoda and Matara about your device, from choosing accessories to arranging a repair enquiry.",
+    "position": 14,
+    "active": true
+  },
+  {
+    "kind": "homepage",
+    "slug": "repairs",
+    "name": "Need a repair?",
+    "body": "Tell us about your device and the issue so our team can discuss your options.",
+    "position": 15,
+    "active": true
+  },
+  {
+    "kind": "homepage",
+    "slug": "final",
+    "name": "Looking for your next device?",
+    "body": "",
+    "position": 16,
+    "active": true
+  },
+  {
+    "kind": "delivery",
+    "slug": "delivery",
+    "name": "Islandwide delivery",
+    "body": "Ask us about delivery options, fees and timing for your location in Sri Lanka.",
+    "position": 17,
+    "active": true
+  },
+  {
+    "kind": "pages",
+    "slug": "about",
+    "name": "About us",
+    "body": "The චාජරේ by RamMuthu brings smartphones, tablets, audio and accessories to Ambalangoda and Matara. Visit either branch or contact us for islandwide delivery and repair enquiries.",
+    "position": 18,
+    "active": true
+  },
+  {
+    "kind": "pages",
+    "slug": "contact",
+    "name": "Contact us",
+    "body": "Call your preferred branch or message us on WhatsApp.",
+    "position": 19,
+    "active": true
+  },
+  {
+    "kind": "settings",
+    "slug": "footer",
+    "name": "The චාජරේ by RamMuthu",
+    "body": "Smartphones, accessories and repairs in Southern Sri Lanka.",
+    "position": 20,
+    "active": true
+  },
+  {
+    "kind": "seo",
+    "slug": "home",
+    "name": "The චාජරේ by RamMuthu",
+    "body": "Phones, accessories and repair enquiries in Ambalangoda and Matara, Sri Lanka.",
+    "position": 21,
+    "active": true
+  },
+  {
+    "kind": "social",
+    "slug": "instagram",
+    "name": "Instagram",
+    "body": "@the_chargerey",
+    "position": 22,
+    "active": true,
+    "link": "https://www.instagram.com/the_chargerey/"
+  },
+  {
+    "kind": "social",
+    "slug": "tiktok",
+    "name": "TikTok",
+    "body": "@the_chargerey",
+    "position": 23,
+    "active": true,
+    "link": "https://www.tiktok.com/@the_chargerey"
+  },
+  {
+    "kind": "issues",
+    "slug": "general",
+    "name": "General device issue",
+    "body": "",
+    "position": 24,
+    "active": true
+  },
+  {
+    "kind": "faq",
+    "slug": "delivery",
+    "name": "Do you offer islandwide delivery?",
+    "body": "Yes. Contact us for details for your location.",
+    "position": 25,
+    "active": true
+  },
+  {
+    "kind": "faq",
+    "slug": "stock",
+    "name": "How do I check availability?",
+    "body": "Call your preferred branch or send the model name on WhatsApp.",
+    "position": 26,
+    "active": true
+  },
+  {
+    "kind": "policies",
+    "slug": "privacy",
+    "name": "Privacy policy",
+    "body": "Pending owner confirmation. Please contact the store for details.",
+    "position": 27,
+    "active": true
+  },
+  {
+    "kind": "policies",
+    "slug": "terms",
+    "name": "Terms and conditions",
+    "body": "Pending owner confirmation. Please contact the store for details.",
+    "position": 28,
+    "active": true
+  },
+  {
+    "kind": "policies",
+    "slug": "delivery",
+    "name": "Delivery policy",
+    "body": "Pending owner confirmation. Please contact the store for details.",
+    "position": 29,
+    "active": true
+  },
+  {
+    "kind": "policies",
+    "slug": "warranty",
+    "name": "Warranty policy",
+    "body": "Pending owner confirmation. Please contact the store for details.",
+    "position": 30,
+    "active": true
+  },
+  {
+    "kind": "policies",
+    "slug": "returns",
+    "name": "Returns and exchanges",
+    "body": "Pending owner confirmation. Please contact the store for details.",
+    "position": 31,
+    "active": true
+  }
+]
