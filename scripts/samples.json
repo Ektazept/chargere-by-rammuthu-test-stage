@@ -1,0 +1,98 @@
+[
+  {
+    "slug": "test-chargere-01",
+    "sku": "TEST-CHARGERE-01",
+    "category": "iphones",
+    "name": "iPhone 16 Pro (Test)",
+    "model": "iPhone 16 Pro",
+    "storage": "256 GB",
+    "colour": "Natural Titanium",
+    "specifications": {
+      "Connector": "USB-C"
+    }
+  },
+  {
+    "slug": "test-chargere-02",
+    "sku": "TEST-CHARGERE-02",
+    "category": "android",
+    "name": "Galaxy S24 Ultra (Test)",
+    "model": "Galaxy S24 Ultra",
+    "storage": "512 GB",
+    "colour": "Titanium Black",
+    "specifications": {
+      "Stylus": "S Pen"
+    }
+  },
+  {
+    "slug": "test-chargere-03",
+    "sku": "TEST-CHARGERE-03",
+    "category": "iphones",
+    "name": "iPhone 15 Pro (Test)",
+    "model": "iPhone 15 Pro",
+    "storage": "128 GB",
+    "colour": "White Titanium",
+    "specifications": {
+      "Connector": "USB-C"
+    }
+  },
+  {
+    "slug": "test-chargere-04",
+    "sku": "TEST-CHARGERE-04",
+    "category": "tablets",
+    "name": "Wi-Fi Tablet (Test)",
+    "model": "Wi-Fi Tablet",
+    "storage": "128 GB",
+    "colour": "Graphite",
+    "specifications": {
+      "Display": "11 inches"
+    }
+  },
+  {
+    "slug": "test-chargere-05",
+    "sku": "TEST-CHARGERE-05",
+    "category": "accessories",
+    "name": "USB-C Charging Kit (Test)",
+    "model": "USB-C Charging Kit",
+    "storage": null,
+    "colour": "White",
+    "specifications": {
+      "Includes": "Adapter and cable"
+    }
+  },
+  {
+    "slug": "test-chargere-06",
+    "sku": "TEST-CHARGERE-06",
+    "category": "audio",
+    "name": "Wireless Headphones (Test)",
+    "model": "Wireless Headphones",
+    "storage": null,
+    "colour": "Black",
+    "specifications": {
+      "Fit": "Over-ear"
+    }
+  },
+  {
+    "slug": "test-chargere-07",
+    "sku": "TEST-CHARGERE-07",
+    "category": "accessories",
+    "name": "Travel Charger Set (Test)",
+    "model": "Travel Charger Set",
+    "storage": null,
+    "colour": "White",
+    "specifications": {
+      "Connector": "USB-C"
+    }
+  },
+  {
+    "slug": "test-chargere-08",
+    "sku": "TEST-CHARGERE-08",
+    "category": "audio",
+    "name": "Studio Headphones (Test)",
+    "model": "Studio Headphones",
+    "storage": null,
+    "colour": "Black",
+    "specifications": {
+      "Fit": "Over-ear"
+    }
+  }
+]

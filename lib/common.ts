@@ -4,7 +4,7 @@ export const availability = [
   "Out of Stock",
   "Enquire for Availability",
 ];
-export const conditions = ["Brand New", "Used", "Refurbished"];
+export const conditions = ["Brand New", "Used", "Refurbished", "Open Box"];
 export const statuses = [
   "New",
   "Contacted",

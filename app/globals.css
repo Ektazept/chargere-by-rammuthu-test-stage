@@ -303,12 +303,10 @@ section {
   position: relative;
   font-weight: 800;
 }
-.cat span,
+.category-art,
 .cat img {
   height: 150px;
   width: 94px;
-  background: url(/categories.png) no-repeat;
-  background-size: auto 100%;
   mix-blend-mode: multiply;
   object-fit: contain;
 }
@@ -625,5 +623,219 @@ header {
   .hero .btn {
     font-size: 13px;
     padding-inline: 12px;
+  }
+}
+
+.category-art {
+  display: block;
+  background: url(/categories.png) no-repeat;
+  background-size: auto 100%;
+}
+.category-preview {
+  display: grid;
+  place-items: center;
+  align-content: center;
+  background: var(--soft);
+  border-radius: 12px;
+  padding: 12px;
+  color: #62626a;
+  font-size: 12px;
+}
+.category-preview .category-art {
+  width: 125px;
+  height: 200px;
+}
+.suggest {
+  flex: 1;
+  min-width: 0;
+}
+.suggest a {
+  display: block;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--line);
+}
+.suggest small {
+  color: #737373;
+}
+.swatches {
+  margin: 10px 0;
+}
+.swatches span {
+  display: inline-block;
+  vertical-align: middle;
+  width: 18px;
+  height: 18px;
+  border-radius: 100%;
+  margin-right: 6px;
+  border: 1px solid #b5b5b5;
+}
+.trust small,
+.option-box b {
+  padding: 8px 12px;
+  background: #f4f4f6;
+  border-radius: 9px;
+  font-size: 14px;
+}
+.trust,
+.option-box {
+  margin: 16px 0;
+}
+.zoom-open {
+  width: 100%;
+  cursor: zoom-in;
+}
+.photo-dialog {
+  width: min(95vw, 1000px);
+  max-height: 92vh;
+  padding: 10px;
+}
+.photo-dialog button {
+  position: sticky;
+  top: 4px;
+}
+.photo-dialog img {
+  touch-action: pan-x pan-y pinch-zoom;
+  object-fit: contain;
+}
+
+/* Keep images, prices and actions aligned within each row. */
+.tiles > .panel,
+.product-cards .panel {
+  margin-block: 0;
+}
+.product-cards {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.product-cards > div {
+  display: flex;
+}
+.product-cards article,
+.tiles > article.panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+}
+.product-cards article {
+  padding: clamp(14px, 1.5vw, 22px);
+}
+.product-cards article > a:first-child {
+  display: block;
+}
+.product-cards :is(.photo, .category-preview) {
+  height: clamp(190px, 18vw, 260px);
+  width: 100%;
+  object-fit: contain;
+}
+.product-cards .category-preview .category-art {
+  height: clamp(140px, 13vw, 195px);
+  width: auto;
+  aspect-ratio: 5/8;
+}
+.product-cards h3 {
+  font-size: clamp(19px, 1.6vw, 23px);
+  min-height: 2.24em;
+}
+.product-cards .price-line,
+.tiles > article > .accent:last-child,
+.branch-cards article > p.row {
+  margin-top: auto;
+}
+.product-cards .swatches {
+  margin-bottom: 16px;
+}
+.product-cards .btn {
+  padding-inline: 10px;
+  text-align: center;
+}
+.product-cards .price-line + p {
+  margin: 8px 0 16px;
+  min-height: 1.7em;
+}
+.tiles > article > img {
+  width: 100%;
+  aspect-ratio: 13/7;
+  object-fit: cover;
+}
+.branch-cards article > p.row {
+  padding-top: 10px;
+}
+.cat {
+  text-align: center;
+}
+.stack,
+fieldset,
+.stack > *,
+.row > *,
+.between > *,
+.cats > *,
+.tiles > *,
+.bar > * {
+  min-width: 0;
+}
+.stack {
+  grid-template-columns: minmax(0, 1fr);
+}
+input,
+select,
+textarea,
+.btn,
+button {
+  max-width: 100%;
+}
+@media (max-width: 1130px) {
+  .product-cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 830px) {
+  .product-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+@media (max-width: 520px) {
+  .product-cards {
+    grid-template-columns: 1fr;
+  }
+  .product-cards h3 {
+    min-height: auto;
+  }
+  .product-cards article {
+    padding: 18px;
+  }
+  .product-cards :is(.category-preview, .photo) {
+    height: 220px;
+  }
+  .product-cards .category-preview .category-art {
+    height: 168px;
+  }
+  .bar,
+  .bar .row {
+    gap: 4px;
+    flex-wrap: nowrap;
+  }
+  .bar .plain {
+    min-width: 42px;
+    min-height: 44px;
+  }
+  dialog {
+    padding: 20px;
+  }
+}
+@media (max-width: 370px) {
+  .logo {
+    font-size: 18px;
+    gap: 5px;
+  }
+  .logo b {
+    font-size: 20px;
+  }
+  .logo svg {
+    width: 32px;
+    height: 36px;
+  }
+  .logo small {
+    font-size: 10px;
   }
 }

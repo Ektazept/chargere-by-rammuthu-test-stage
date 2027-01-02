@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { createHmac } from "node:crypto";
-import { ready, service } from "@/lib/db";
+
+import { ready, database, atomic, audit, admit } from "@/lib/mongo";
 import { acceptable, cleanup, optimize, upload } from "@/lib/uploads";
 const short = z.string().trim().min(1).max(120);
 const schema = z
@@ -48,30 +48,26 @@ async function notify(email: string, id: string) {
   } catch {
     sent = false;
   }
-  const { error } = await service()
-    .from("repairs")
-    .update({ notification: sent ? "Email accepted" : "Email failed" })
-    .eq("id", id);
-  if (error) console.error("Notification status update failed");
+  await database()
+    .collection("repairs")
+    .updateOne(
+      { id },
+      { $set: { notification: sent ? "Email accepted" : "Email failed" } },
+    )
+    .catch(() => console.error("Notification status update failed"));
   return sent ? "" : " Confirmation email could not be sent.";
 }
 export async function POST(req: Request) {
-  if (!ready || !process.env.SUPABASE_SERVICE_ROLE_KEY)
-    return reply("Please contact a branch directly.", 503);
+  if (!ready) return reply("Please contact a branch directly.", 503);
   if (!acceptable(req)) return reply("Check form origin and upload size.", 400);
-  const db = service(),
+  const db = database(),
     attachments: string[] = [];
   const id = crypto.randomUUID();
   let email = "";
   try {
     const ip =
       req.headers.get("x-vercel-forwarded-for")?.split(",")[0] || "local";
-    const token = createHmac("sha256", process.env.SUPABASE_SERVICE_ROLE_KEY)
-      .update(ip)
-      .digest("hex");
-    const { data: allowed } = await db
-      .rpc("admission", { token })
-      .throwOnError();
+    const allowed = await admit("repairs:" + ip, 5);
     if (!allowed)
       return reply("Too many attempts. Please try again in an hour.", 429);
     const form = await req.formData(),
@@ -84,12 +80,10 @@ export async function POST(req: Request) {
     const entry = parsed.data;
     delete entry.website;
     email = entry.email;
-    const { data: valid } = await db
-      .from("content")
-      .select("id,kind")
-      .eq("active", true)
-      .in("id", [entry.branch, entry.issue])
-      .throwOnError();
+    const valid = await db
+      .collection("content")
+      .find({ active: true, id: { $in: [entry.branch, entry.issue] } })
+      .toArray();
     if (
       !valid.some((x) => x.id === entry.branch && x.kind === "branches") ||
       !valid.some((x) => x.id === entry.issue && x.kind === "issues")
@@ -102,10 +96,26 @@ export async function POST(req: Request) {
       return reply("Upload at most 3 images under 4 MB total.", 400);
     for (const file of files)
       attachments.push(await upload("repairs", await optimize(file)));
-    await db
-      .from("repairs")
-      .insert({ ...entry, id, attachments })
-      .throwOnError();
+    await atomic(async (db, session) => {
+      const refs = await db
+        .collection("content")
+        .updateMany(
+          { active: true, id: { $in: [entry.branch, entry.issue] } },
+          { $inc: { _references: 1 } },
+          { session },
+        );
+      if (refs.matchedCount !== 2) throw Error();
+      const row = {
+        ...entry,
+        id,
+        attachments,
+        status: "New",
+        created_at: new Date().toISOString(),
+        notification: "Not configured",
+      };
+      await db.collection("repairs").insertOne(row, { session });
+      await audit(db, session, "Customer", "repairs", null, row);
+    });
   } catch {
     await cleanup("repairs", attachments);
     return reply(

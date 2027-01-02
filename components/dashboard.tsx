@@ -1,7 +1,10 @@
-import Link from "next/link";
+import Form from "next/form";
+import { database } from "@/lib/mongo";
+import type { Document } from "mongodb";
+import Link from "@/components/admin-link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { asset, clean, pageNumber, session, type Query } from "@/lib/db";
+import { asset, clean, pageNumber, type Query } from "@/lib/db";
 import { label, statuses } from "@/lib/common";
 import { modules } from "@/lib/modules";
 import { manage } from "@/lib/manage";
@@ -10,7 +13,7 @@ import { Pager } from "./catalog";
 import { Upload } from "./upload";
 import { z } from "zod";
 export async function Overview({ can }: { can: (area: string) => boolean }) {
-  const db = await session();
+  const db = database();
   const cards: Record<string, string[]> = {
     "All products": ["products"],
     Published: ["products", "active", "true"],
@@ -23,18 +26,35 @@ export async function Overview({ can }: { can: (area: string) => boolean }) {
   };
   return (
     <>
-      <div className="tiles">
+      <div className="row quick">
+        {can("products") && (
+          <>
+            <Link className="btn" href="/admin/inventory">
+              Manage stock →
+            </Link>
+            <Link className="btn outline" href="/admin/products/new">
+              + Add product
+            </Link>
+          </>
+        )}
+        {can("repairs") && (
+          <Link className="btn outline" href="/admin/repairs?status=New">
+            New repairs
+          </Link>
+        )}
+      </div>
+      <div className="tiles overview-counts">
         {await Promise.all(
           Object.entries(cards)
             .filter(([, v]) => can(v[0]))
             .map(async ([name, [table, key, value]]) => {
-              let query = db
-                .from(table)
-                .select("id", { head: true, count: "exact" });
-              if (key === "pending")
-                query = query.not("status", "in", "(Completed,Cancelled)");
-              else if (key) query = query.eq(key, value);
-              const { count } = await query.throwOnError();
+              const filter =
+                key === "pending"
+                  ? { status: { $nin: ["Completed", "Cancelled"] } }
+                  : key
+                    ? { [key]: value === "true" ? true : value }
+                    : {};
+              const count = await db.collection(table).countDocuments(filter);
               return (
                 <Link
                   className="panel lift"
@@ -53,14 +73,16 @@ export async function Overview({ can }: { can: (area: string) => boolean }) {
           .filter((k) => can(modules[k].area))
           .map(async (k) => {
             const m = modules[k];
-            let query = db.from(m.table).select("*").limit(5);
-            if (m.kind) query = query.eq("kind", m.kind);
-            else
-              query = query.order(
-                k === "products" ? "updated_at" : "created_at",
-                { ascending: false },
-              );
-            const { data } = await query.throwOnError();
+            const data = await db
+              .collection(m.table)
+              .find(m.kind ? { kind: m.kind } : {})
+              .sort(
+                m.kind
+                  ? { position: 1 }
+                  : { [k === "products" ? "updated_at" : "created_at"]: -1 },
+              )
+              .limit(5)
+              .toArray();
             return (
               <section key={k}>
                 <h2>{k === "branches" ? "Branches" : "Recent " + k}</h2>
@@ -97,11 +119,13 @@ export async function Manager({
   canUpload: boolean;
 }) {
   const m = modules[section],
-    db = await session(),
+    db = database(),
     table = m.table;
-  let query = db.from(table).select("*", { count: "exact" });
-  if (m.kind) query = query.eq("kind", m.kind);
-  if (m.type) query = query.eq("product_type", m.type);
+  const collection = db.collection(table),
+    query: Document = {};
+  if (m.kind) query.kind = m.kind;
+  if (m.type) query.product_type = m.type;
+  const projection = { _id: 0, passwordHash: 0, resetHash: 0, resetExpires: 0 };
   if (id) {
     if (
       !m.fields.length ||
@@ -112,7 +136,7 @@ export async function Manager({
     const row =
       id === "new"
         ? {}
-        : (await query.eq("id", id).maybeSingle().throwOnError()).data;
+        : await collection.findOne<Row>({ ...query, id }, { projection });
     if (!row) notFound();
     return (
       <Editor
@@ -135,26 +159,29 @@ export async function Manager({
   const branches =
     section === "repairs" ? (await options(["branch"])).branch : [];
   if (q.branch && branches.some((b) => b.id === q.branch))
-    query = query.eq("branch", q.branch);
+    query.branch = q.branch;
   for (const k of Object.keys(filters))
-    if (filters[k].includes(q[k])) query = query.eq(k, q[k]);
+    if (filters[k].includes(q[k]))
+      query[k] =
+        k === "active"
+          ? q[k] === "true"
+          : k === "product_type" && m.type
+            ? m.type
+            : q[k];
   if (q.record && table === "logs" && z.uuid().safeParse(q.record).success)
-    query = query.eq("record_id", q.record);
+    query.record_id = q.record;
   const named = !["logs", "product_images"].includes(table);
   if (q.q && named) {
     const term = clean(q.q);
-    if (z.uuid().safeParse(term).success) query = query.eq("id", term);
+    if (z.uuid().safeParse(term).success) query.id = term;
     else
-      query = query.or(
-        (table === "products"
+      query.$or = (
+        table === "products"
           ? ["name", "sku", "model"]
           : table === "repairs"
             ? ["name", "phone", "model"]
             : ["name"]
-        )
-          .map((k) => k + ".ilike.%" + term + "%")
-          .join(","),
-      );
+      ).map((k) => ({ [k]: new RegExp(term, "i") }));
   }
   const sort =
     named && q.sort === "name"
@@ -167,11 +194,15 @@ export async function Manager({
             ? "position"
             : "name";
   const start = (pageNumber(q.page) - 1) * 20;
-  const { data, count } = await query
-    .order(sort, { ascending: !sort.endsWith("_at") })
-    .order("id")
-    .range(start, start + 19)
-    .throwOnError();
+  const [data, count] = await Promise.all([
+    collection
+      .find<Row>(query, { projection })
+      .sort({ [sort]: sort.endsWith("_at") ? -1 : 1, id: 1 })
+      .skip(start)
+      .limit(20)
+      .toArray(),
+    collection.countDocuments(query),
+  ]);
   return (
     <>
       {section === "media" && (
@@ -181,8 +212,8 @@ export async function Manager({
       )}
       {section === "profiles" && (
         <p>
-          Create the account in Supabase Auth first. Add its UUID here to grant
-          access. Disable access by clearing Active.
+          Set an email and initial password for each new account. Clear Active
+          to revoke access.
         </p>
       )}
       {section === "settings" && (
@@ -206,7 +237,7 @@ export async function Manager({
         <span>{count} records</span>
       </div>
       {named && (
-        <form className="tiles">
+        <Form action="" className="panel tools">
           <input
             placeholder="Search"
             aria-label="Search"
@@ -236,11 +267,16 @@ export async function Manager({
             <option value="name">Name</option>
           </select>
           <button>Filter</button>
-        </form>
+        </Form>
       )}
       <form action={manage.bind(null, section, "")}>
         {data.map((r: Row) => (
-          <div key={r.id} className="panel between">
+          <div
+            key={r.id}
+            className={
+              table === "products" ? "panel product-record" : "panel between"
+            }
+          >
             {bulk && (
               <input
                 aria-label={"Select " + r.name}
@@ -273,14 +309,21 @@ export async function Manager({
                 </span>
                 {table === "products" && (
                   <span>
-                    Stock {r.stock_quantity ?? "untracked"}{" "}
+                    On hand {r.stock_quantity ?? "untracked"}{" "}
                     {r.stock_quantity != null && +r.stock_quantity <= 3
                       ? "· Low"
                       : ""}
                   </span>
                 )}
                 {"active" in r && (
-                  <small>{r.active ? "Active" : "Archived"}</small>
+                  <small className={r.active ? "badge" : "badge muted"}>
+                    {r.active ? "Active" : "Archived"}
+                  </small>
+                )}
+                {table === "products" && (
+                  <Link className="accent" href={"/admin/inventory/" + r.id}>
+                    Manage stock
+                  </Link>
                 )}
                 <Link
                   className="accent"

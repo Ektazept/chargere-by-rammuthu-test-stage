@@ -6,15 +6,20 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:init": "node --env-file-if-exists=.env.local scripts/setup.mjs init",
+    "admin:create": "node --env-file-if-exists=.env.local scripts/setup.mjs admin",
+    "admin:postman": "node --env-file-if-exists=.env.local scripts/setup.mjs postman",
+    "db:samples": "node --env-file-if-exists=.env.local scripts/setup.mjs samples",
+    "db:clean-samples": "node --env-file-if-exists=.env.local scripts/setup.mjs clean-samples",
+    "test": "node tests/integration.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^6.0.0",
     "@fontsource/noto-sans-sinhala": "^6.0.0",
-    "@supabase/ssr": "^0.12.7",
-    "@supabase/supabase-js": "^2.121.0",
     "framer-motion": "^15.0.3",
     "lucide-react": "^1.96.0",
+    "mongodb": "^7.10.1",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -24,13 +29,13 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.4",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "mongodb-memory-server-core": "^12.1.0",
     "playwright-core": "^1.66.1",
     "prettier": "^3.10.3",
     "tailwindcss": "4.3.3",

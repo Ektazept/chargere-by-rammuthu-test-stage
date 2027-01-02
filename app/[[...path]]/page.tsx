@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/store-link";
 import { MessageCircle } from "lucide-react";
 import { blocks, base, product, asset, storeReady, type Query } from "@/lib/db";
 import { chat, label } from "@/lib/common";
@@ -43,7 +43,7 @@ async function context(params: Props["params"]) {
 export async function generateMetadata({ params }: Props) {
   const { title, description, url, p, b } = await context(params);
   const photo = p?.photo || b?.media?.path,
-    images = [photo ? asset(photo) : base + "/hero.png"];
+    images = [photo ? base + asset(photo) : base + "/hero.png"];
   return {
     title,
     description,
@@ -111,18 +111,13 @@ export default async function Store({ params, searchParams }: Props) {
         <>
           <h1>Repair enquiries</h1>
           <p>{promo?.body}</p>
-          <a className="accent" href={chat(phone, "a device repair")}>
+          <Link className="accent" href={chat(phone, "a device repair")}>
             Ask on WhatsApp →
-          </a>
+          </Link>
           <Repair
             branches={branches}
             issues={group("issues")}
-            enabled={
-              connected &&
-              !!process.env.SUPABASE_SERVICE_ROLE_KEY &&
-              !!branches.length &&
-              !!group("issues").length
-            }
+            enabled={connected && !!branches.length && !!group("issues").length}
           />
         </>
       );
@@ -133,9 +128,9 @@ export default async function Store({ params, searchParams }: Props) {
           <h1>{b.name}</h1>
           <Picture b={b} />
           <p>{b.body}</p>
-          <a className="btn" href={chat(phone, b.name)}>
+          <Link className="btn" href={chat(phone, b.name)}>
             Contact us
-          </a>
+          </Link>
           {route === "contact" && <Branches list={branches} />}
         </>
       );
@@ -162,7 +157,7 @@ export default async function Store({ params, searchParams }: Props) {
     schemas.push({
       "@type": "Product",
       name: p.name,
-      image: p.photo ? asset(p.photo) : undefined,
+      image: p.photo ? base + asset(p.photo) : undefined,
       description: p.description,
       offers:
         p.price != null
@@ -173,9 +168,9 @@ export default async function Store({ params, searchParams }: Props) {
     <>
       <Header nav={nav} wa={chat(phone)} />
       <main className={path.length ? "wrap inner" : ""}>{body()}</main>
-      <a className="bubble" aria-label="Chat on WhatsApp" href={chat(phone)}>
+      <Link className="bubble" aria-label="Chat on WhatsApp" href={chat(phone)}>
         <MessageCircle />
-      </a>
+      </Link>
       <footer>
         <div className="wrap tiles">
           <div>

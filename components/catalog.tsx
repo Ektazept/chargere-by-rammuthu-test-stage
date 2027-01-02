@@ -1,10 +1,11 @@
-import Link from "next/link";
+import { Swatches, Options, FilterForm } from "./discovery";
+import { CategoryArt } from "./category-art";
+import Link from "@/components/store-link";
 import Image from "next/image";
 import {
   asset,
   catalog,
-  guest,
-  storeReady,
+  facets as loadFacets,
   pageNumber,
   type Block,
   type Product,
@@ -32,37 +33,69 @@ export function Pager({
     </div>
   );
 }
-function Summary({ p, phone }: { p: Product; phone: string }) {
+function Summary({
+  p,
+  phone,
+  detail = false,
+}: {
+  p: Product;
+  phone: string;
+  detail?: boolean;
+}) {
   return (
     <>
       <p>
-        {[p.brand, p.storage, p.ram && p.ram + " RAM", p.condition]
+        {(p.variants?.length
+          ? [p.brand]
+          : [p.brand, p.storage, p.ram && p.ram + " RAM", p.condition]
+        )
           .filter(Boolean)
           .join(" · ")}
       </p>
-      <strong>{money(p.price)}</strong>{" "}
-      {p.previous_price != null && <del>{money(p.previous_price)}</del>}
+      {!!p.variants?.length && <Swatches options={p.variants} />}
+      <div className="price-line">
+        <strong>{money(p.price)}</strong>{" "}
+        {p.previous_price != null && <del>{money(p.previous_price)}</del>}
+      </div>
       <p>{p.availability_status}</p>
-      <a
-        className="btn"
-        href={chat(
-          phone,
-          [p.name, p.storage, p.colour].filter(Boolean).join(" "),
-        )}
-      >
-        Ask on WhatsApp
-      </a>
+      {detail && (
+        <div className="row trust">
+          {[
+            p.warranty_provider && p.warranty_provider + " warranty",
+            p.warranty_information,
+            p.invoice,
+            p.returns,
+          ]
+            .filter(Boolean)
+            .map((s, i) => (
+              <small key={i}>{s}</small>
+            ))}
+        </div>
+      )}
+      {detail && p.variants?.length ? (
+        <Options options={p.variants} name={p.name} phone={phone} />
+      ) : (
+        <Link
+          className="btn"
+          href={chat(
+            phone,
+            [p.name, p.storage, p.colour].filter(Boolean).join(" "),
+          )}
+        >
+          Ask on WhatsApp
+        </Link>
+      )}
     </>
   );
 }
 export function Cards({ items, phone }: { items: Product[]; phone: string }) {
   return items.length ? (
-    <div className="tiles">
+    <div className="tiles product-cards">
       {items.map((p) => (
         <Reveal key={p.id}>
           <article className="panel lift">
             <Link href={"/" + p.product_type + "/" + p.slug}>
-              {p.photo && (
+              {p.photo ? (
                 <Image
                   src={asset(p.photo)}
                   width={400}
@@ -70,6 +103,8 @@ export function Cards({ items, phone }: { items: Product[]; phone: string }) {
                   className="photo"
                   alt={p.name}
                 />
+              ) : (
+                <CategoryArt slug={p.category} illustration />
               )}
               <h3>{p.name}</h3>
               <small>View details →</small>
@@ -82,9 +117,9 @@ export function Cards({ items, phone }: { items: Product[]; phone: string }) {
   ) : (
     <div className="panel">
       No matching products yet.{" "}
-      <a className="accent" href={chat(phone)}>
+      <Link className="accent" href={chat(phone)}>
         Ask about availability →
-      </a>
+      </Link>
     </div>
   );
 }
@@ -99,12 +134,11 @@ export async function Listing({
   categories: Block[];
   phone: string;
 }) {
-  const { items, total } = await catalog(type, q);
-  const facets: { brand: string; storage: string; product_type: string }[] =
-    (await storeReady())
-      ? (await guest().from("filters").select("*").throwOnError()).data
-      : [];
-  const values = (k: "brand" | "storage") =>
+  const [{ items, total }, facets] = await Promise.all([
+    catalog(type, q),
+    loadFacets(),
+  ]);
+  const values = (k: string) =>
     Array.from(
       new Set(
         facets
@@ -126,7 +160,7 @@ export async function Listing({
   return (
     <>
       <h1>{label(type || "Search")}</h1>
-      <form className="panel tiles">
+      <FilterForm key={JSON.stringify(q)} type={type} total={total}>
         <input
           name="q"
           aria-label="Search"
@@ -148,6 +182,11 @@ export async function Listing({
           <>
             {select("storage", values("storage"))}
             {select("condition", conditions)}
+            {["ram", "colour", "network", "region", "os", "chipset", "battery"]
+              .filter((k) => values(k).length)
+              .map((k) => (
+                <div key={k}>{select(k, values(k))}</div>
+              ))}
           </>
         )}
         {select("availability_status", availability)}
@@ -163,11 +202,11 @@ export async function Listing({
           />
         ))}
         {select("sort", ["Lowest", "Highest"])}
-        <button>Search</button>
+
         <Link className="btn outline" href={"/" + (type || "search")}>
           Clear
         </Link>
-      </form>
+      </FilterForm>
       <p>{total} results</p>
       <Cards items={items} phone={phone} />
       <Pager q={q} total={total} />
@@ -184,6 +223,9 @@ export async function Detail({ p, phone }: { p: Product; phone: string }) {
     <>
       <Link href={"/" + p.product_type}>← {label(p.product_type)}</Link>
       <section className="tiles two">
+        {!p.photo && !p.gallery.length && (
+          <CategoryArt slug={p.category} illustration />
+        )}
         <Gallery
           photos={[...new Set([p.photo, ...p.gallery].filter(Boolean))].map(
             asset,
@@ -192,7 +234,7 @@ export async function Detail({ p, phone }: { p: Product; phone: string }) {
         />
         <div>
           <h1>{p.name}</h1>
-          <Summary p={p} phone={phone} />
+          <Summary p={p} phone={phone} detail />
           <p>
             Updated {new Date(p.updated_at).toLocaleDateString("en-GB")} ·
             Confirm before visiting.
@@ -202,7 +244,10 @@ export async function Detail({ p, phone }: { p: Product; phone: string }) {
             model: p.model,
             colour: p.colour,
             compatibility: p.compatibility,
-            warranty: p.warranty_information,
+            os: p.os,
+            chipset: p.chipset,
+            battery: p.battery,
+            network: p.network,
             ...p.specifications,
           }).map(
             ([k, v]) =>

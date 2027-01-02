@@ -1,5 +1,6 @@
+import { CategoryArt } from "./category-art";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/store-link";
 import {
   MapPin,
   ArrowRight,
@@ -23,7 +24,7 @@ export function Picture({ b }: { b: Block }) {
 }
 export function Branches({ list }: { list: Block[] }) {
   return (
-    <div className="tiles two">
+    <div className="tiles two branch-cards">
       {list.map((b) => (
         <article className="panel" key={b.slug}>
           <Picture b={b} />
@@ -49,10 +50,10 @@ export function Branches({ list }: { list: Block[] }) {
             )}
           </p>
           <div className="row">
-            <a className="btn" href={chat(b.whatsapp || b.phone || "")}>
+            <Link className="btn" href={chat(b.whatsapp || b.phone || "")}>
               WhatsApp
-            </a>
-            <a
+            </Link>
+            <Link
               className="accent"
               href={
                 b.link ||
@@ -61,7 +62,7 @@ export function Branches({ list }: { list: Block[] }) {
               }
             >
               Directions ↗
-            </a>
+            </Link>
           </div>
         </article>
       ))}
@@ -86,9 +87,9 @@ export async function Home({ all, phone }: { all: Block[]; phone: string }) {
       <Link className="btn" href="/phones">
         Explore Phones <ArrowRight />
       </Link>
-      <a className="btn glass" href={chat(phone)}>
+      <Link className="btn glass" href={chat(phone)}>
         <MessageCircle /> Chat on WhatsApp
-      </a>
+      </Link>
     </div>
   );
   return (
@@ -162,31 +163,13 @@ export async function Home({ all, phone }: { all: Block[]; phone: string }) {
           </div>
           <div className="cats">
             {group("categories").map((b) => {
-              const x = [
-                "iphones",
-                "android",
-                "accessories",
-                "audio",
-                "tablets",
-              ].indexOf(b.slug);
               return (
                 <Link
                   className="cat lift"
                   key={b.slug}
                   href={"/" + b.product_type + "?category=" + b.slug}
                 >
-                  {b.media ? (
-                    <Picture b={b} />
-                  ) : x >= 0 ? (
-                    <span
-                      style={{
-                        backgroundPosition:
-                          [0, 24.5, 47.8, 73, 99][x] + "% center",
-                      }}
-                    />
-                  ) : (
-                    <Smartphone />
-                  )}
+                  {b.media ? <Picture b={b} /> : <CategoryArt slug={b.slug} />}
                   {b.name}
                   <ArrowUpRight />
                 </Link>
@@ -244,12 +227,15 @@ export async function Home({ all, phone }: { all: Block[]; phone: string }) {
           </blockquote>
         ))}
         <section className="tiles two">
-          {group("social").map((b) => (
-            <a key={b.slug} className="panel between lift" href={b.link}>
-              <strong>{b.name}</strong>
-              {b.body} ↗
-            </a>
-          ))}
+          {group("social").map(
+            (b) =>
+              b.link && (
+                <Link key={b.slug} className="panel between lift" href={b.link}>
+                  <strong>{b.name}</strong>
+                  {b.body} ↗
+                </Link>
+              ),
+          )}
         </section>
         {final && (
           <section className="panel dark">

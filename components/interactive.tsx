@@ -1,8 +1,9 @@
 "use client";
+import { Suggestions } from "./discovery";
 import { useState, useRef } from "react";
 import { motion, useReducedMotion, AnimatePresence } from "framer-motion";
 import { Menu, X, Search, MessageCircle, Zap } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/store-link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import type { Block } from "@/lib/db";
@@ -60,10 +61,10 @@ export function Header({ nav, wa }: { nav: Block[]; wa: string }) {
           >
             <Search />
           </button>
-          <a className="btn desktop" href={wa}>
+          <Link className="btn desktop" href={wa}>
             <MessageCircle />
             WhatsApp
-          </a>
+          </Link>
           <button
             className="plain mobile"
             aria-label="Menu"
@@ -94,16 +95,11 @@ export function Header({ nav, wa }: { nav: Block[]; wa: string }) {
           {!search && (
             <div className="stack">
               {links}
-              <a href={wa}>WhatsApp</a>
+              <Link href={wa}>WhatsApp</Link>
             </div>
           )}
           <form action="/search" className="row">
-            <input
-              required
-              name="q"
-              aria-label="Search products"
-              placeholder="Search products"
-            />
+            <Suggestions />
             <button aria-label="Submit search">
               <Search />
             </button>
@@ -115,17 +111,29 @@ export function Header({ nav, wa }: { nav: Block[]; wa: string }) {
 }
 export function Gallery({ photos, name }: { photos: string[]; name: string }) {
   const [i, set] = useState(0);
+  const zoom = useRef<HTMLDialogElement>(null);
   return photos.length ? (
     <div>
       <AnimatePresence mode="wait">
         <motion.div key={i} initial={{ opacity: 0.5 }} animate={{ opacity: 1 }}>
-          <Image
-            className="photo"
-            src={photos[i]}
-            width={700}
-            height={700}
-            alt={name}
-          />
+          <button
+            type="button"
+            className="plain zoom-open"
+            aria-label="Enlarge photo"
+            onClick={() => zoom.current?.showModal()}
+          >
+            <Image
+              className="photo"
+              src={photos[i]}
+              width={700}
+              height={700}
+              alt={name}
+            />
+          </button>
+          <dialog ref={zoom} className="photo-dialog">
+            <button onClick={() => zoom.current?.close()}>Close</button>
+            <Image src={photos[i]} alt={name} width={1800} height={1800} />
+          </dialog>
         </motion.div>
       </AnimatePresence>
       <div className="row">

@@ -9,7 +9,7 @@ export type Module = {
   title?: string;
 };
 const products =
-  "name slug sku product_type model brand_id category_id price price_visibility previous_price stock_quantity availability_status storage ram colour condition compatibility specifications description warranty_information main_image featured active seo_title seo_description".split(
+  "name slug sku product_type model brand_id category_id price price_visibility previous_price availability_status storage ram colour condition compatibility os chipset network battery specifications description warranty_provider warranty_information invoice returns main_image featured active seo_title seo_description".split(
     " ",
   );
 function product(type?: string): Module {
@@ -36,7 +36,8 @@ export const modules: Record<string, Module> = {
     table: "products",
     area: "products",
     existing: true,
-    fields: ["stock_quantity", "availability_status"],
+    title: "Branch inventory",
+    fields: [],
   },
   gallery: {
     table: "product_images",
@@ -80,7 +81,7 @@ export const modules: Record<string, Module> = {
   profiles: {
     table: "profiles",
     area: "profiles",
-    fields: ["id", "name", "role", "permissions", "active"],
+    fields: ["email", "name", "role", "permissions", "active"],
     title: "Admin users",
   },
   logs: {
@@ -94,6 +95,8 @@ export const modules: Record<string, Module> = {
 };
 export const choices: Record<string, string[]> = {
   status: statuses,
+  warranty_provider: ["Manufacturer", "Shop", "Extended protection"],
+  invoice: ["Invoice available", "Tax invoice available"],
   condition: conditions,
   availability_status: availability,
   product_type: ["phones", "accessories"],
@@ -102,7 +105,6 @@ export const choices: Record<string, string[]> = {
 };
 export const flags = ["active", "price_visibility", "featured", "confirmation"];
 export const numeric = [
-  "stock_quantity",
   "position",
   "price",
   "previous_price",
@@ -133,11 +135,11 @@ export const required = [
   "slug",
   "role",
   "product_type",
-  "availability_status",
+
   "status",
   "position",
   "product_id",
-  "id",
+  "email",
 ];
 export function mandatory(m: Module, k: string) {
   return (

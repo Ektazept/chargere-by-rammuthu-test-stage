@@ -1,4 +1,5 @@
-import Link from "next/link";
+import { Specs } from "./specs";
+import Link from "@/components/admin-link";
 import Image from "next/image";
 import { manage } from "@/lib/manage";
 import {
@@ -11,14 +12,46 @@ import {
   mandatory,
 } from "@/lib/modules";
 import { label } from "@/lib/common";
-import { asset, session } from "@/lib/db";
+import { database } from "@/lib/mongo";
+import { asset, base } from "@/lib/db";
 import { Copy, Upload } from "./upload";
 export type Row = Record<string, string>;
+const names: Record<string, string> = {
+  sku: "SKU / product code",
+  slug: "Web address ending",
+  brand_id: "Brand",
+  product_id: "Product",
+  category_id: "Category",
+  price: "Selling price (LKR)",
+  price_visibility: "Show price online",
+  previous_price: "Previous price (LKR)",
+  featured: "Feature on homepage",
+  active: "Active",
+  ram: "RAM",
+  os: "Operating system",
+  seo_title: "Search result title",
+  seo_description: "Search result description",
+  body: "Text",
+  notes: "Staff notes (private)",
+  assigned: "Assigned to",
+  confirmation: "Needs owner confirmation",
+  position: "Display order",
+  diagnostic_fee: "Diagnostic fee (LKR)",
+  quotation: "Quote (LKR)",
+  returns: "Return window",
+  availability_status: "Availability before first stock count",
+};
+const groups: Record<string, string> = {
+  name: "Basic details",
+  price: "Pricing & availability",
+  storage: "Product features",
+  warranty_provider: "Warranty & returns",
+  main_image: "Photos & publishing",
+  seo_title: "Search engines",
+};
 const hints: Record<string, string> = {
-  specifications: 'JSON object, e.g. {"Display":"OLED"}',
-  id: "User UUID from Supabase Authentication",
-  slug: "Lowercase letters, numbers and hyphens",
-  stock_quantity: "Blank for untracked",
+  slug: "Generated from the name if left blank. Keep existing links unchanged.",
+
   confirmation: "Address and hours need confirmation",
   link: "Use https:// or a site path beginning with /",
   whatsapp: "International number or local mobile number",
@@ -28,19 +61,32 @@ const hints: Record<string, string> = {
   main_image: "Use Product gallery for additional photos",
 };
 export async function options(keys: string[]) {
-  const db = await session();
+  const db = database();
   const entries = await Promise.all(
     keys
       .filter((k) => relations[k])
       .map(async (k) => {
         const ref = relations[k],
           m = modules[ref];
-        let request = db
-          .from(k === "assigned" ? "repair_staff" : m.table)
-          .select("id,name")
-          .order("name");
-        if (m.kind) request = request.eq("kind", m.kind);
-        const { data } = await request.throwOnError();
+        const filter =
+          k === "assigned"
+            ? {
+                active: true,
+                $or: [
+                  { role: { $in: ["Super Admin", "Admin"] } },
+                  { permissions: "repairs" },
+                ],
+              }
+            : m.kind
+              ? { kind: m.kind }
+              : {};
+        const data = await db
+          .collection(m.table)
+          .find<{ id: string; name: string }>(filter, {
+            projection: { _id: 0, id: 1, name: 1 },
+          })
+          .sort({ name: 1 })
+          .toArray();
         return [k, data] as const;
       }),
   );
@@ -64,26 +110,20 @@ export async function Editor({
     references = await options(
       section === "repairs" ? [...m.fields, "branch", "issue"] : m.fields,
     );
-  const db = await session();
+
   const photos =
     section === "repairs" && Array.isArray(row.attachments)
       ? row.attachments
       : [];
-  const urls = await Promise.all(
-    photos.map(async (path) => {
-      const { data, error } = await db.storage
-        .from("repairs")
-        .createSignedUrl(path, 300);
-      if (error) throw error;
-      return data.signedUrl;
-    }),
-  );
+  const urls = photos.map((file) => "/api/files/repairs/" + file);
   const fields = m.fields.filter(
     (k) =>
+      !(k === "availability_status" && row.variants) &&
       !(
         m.type === "accessories" &&
         ["ram", "storage", "condition", "colour"].includes(k)
-      ) && !(m.type === "phones" && k === "compatibility"),
+      ) &&
+      !(m.type === "phones" && k === "compatibility"),
   );
   return (
     <>
@@ -131,17 +171,53 @@ export async function Editor({
           <p>
             {row.mime} · {row.bytes} bytes · {row.created_at}
           </p>
-          <Copy url={asset(row.path)} />
+          <Copy url={base + asset(row.path)} />
         </div>
       )}
       {canUpload && fields.some((k) => k === "image" || k === "main_image") && (
         <div className="panel">
-          <Upload />
+          <Upload
+            initial={
+              section === "branches"
+                ? "branches"
+                : section === "homepage"
+                  ? "banners"
+                  : section === "gallery"
+                    ? "gallery"
+                    : "products"
+            }
+          />
+        </div>
+      )}
+      {m.table === "products" && (
+        <div className="info">
+          {id ? (
+            <Link href={"/admin/inventory/" + id}>
+              Manage stock and device options →
+            </Link>
+          ) : (
+            "Save your product first. Then open Branch inventory to receive stock."
+          )}
         </div>
       )}
       <form className="panel stack" action={manage.bind(null, section, id)}>
         <input type="hidden" name="version" value={row.updated_at || ""} />
         <div className="tiles two">
+          {section === "profiles" && (
+            <label>
+              {id
+                ? "New password (leave blank to keep current)"
+                : "Initial password"}
+              <input
+                type="password"
+                autoComplete="new-password"
+                name="password"
+                minLength={12}
+                maxLength={128}
+                required={!id}
+              />
+            </label>
+          )}
           {fields.map((k) => {
             const value =
               row[k] ??
@@ -154,9 +230,16 @@ export async function Editor({
                     : "");
             const props = {
               name: k,
-              required: mandatory(m, k),
+              required: k !== "slug" && mandatory(m, k),
               defaultValue: value,
             };
+            if (k === "specifications")
+              return (
+                <Specs
+                  key={k}
+                  initial={(row[k] || {}) as Record<string, string>}
+                />
+              );
             if (k === "permissions")
               return (
                 <fieldset key={k}>
@@ -175,56 +258,57 @@ export async function Editor({
                 </fieldset>
               );
             return (
-              <label key={k}>
-                {flags.includes(k) && (
-                  <input
-                    type="checkbox"
-                    name={k}
-                    defaultChecked={Boolean(value)}
-                  />
-                )}{" "}
-                {label(k)} {props.required ? "*" : ""}
-                {flags.includes(k) ? null : choices[k] || references[k] ? (
-                  <select {...props}>
-                    <option value="">Select…</option>
-                    {(k === "product_type" && m.type
-                      ? [m.type]
-                      : choices[k]
-                    )?.map((o) => (
-                      <option key={o}>{o}</option>
-                    ))}
-                    {references[k]?.map((o) => (
-                      <option key={o.id} value={o.id}>
-                        {o.name}
-                      </option>
-                    ))}
-                  </select>
-                ) : long.includes(k) ? (
-                  <textarea
-                    {...props}
-                    defaultValue={
-                      k === "specifications"
-                        ? JSON.stringify(value || {}, null, 2)
-                        : value
-                    }
-                  />
-                ) : (
-                  <input
-                    {...props}
-                    readOnly={k === "id" && !!id}
-                    type={numeric.includes(k) ? "number" : "text"}
-                    min="0"
-                    step={["stock_quantity", "position"].includes(k) ? 1 : 0.01}
-                  />
-                )}
-                <small>{hints[k]}</small>
-              </label>
+              <div key={k} className={groups[k] ? "group-start" : ""}>
+                {groups[k] && <h3>{groups[k]}</h3>}
+                <label>
+                  {flags.includes(k) && (
+                    <input
+                      type="checkbox"
+                      name={k}
+                      defaultChecked={Boolean(value)}
+                    />
+                  )}{" "}
+                  {k === "active" && m.table !== "profiles"
+                    ? "Publish online"
+                    : names[k] || label(k)}{" "}
+                  {props.required ? "*" : ""}
+                  {flags.includes(k) ? null : choices[k] || references[k] ? (
+                    <select {...props}>
+                      <option value="">Select…</option>
+                      {(k === "product_type" && m.type
+                        ? [m.type]
+                        : choices[k]
+                      )?.map((o) => (
+                        <option key={o}>{o}</option>
+                      ))}
+                      {references[k]?.map((o) => (
+                        <option key={o.id} value={o.id}>
+                          {o.name}
+                        </option>
+                      ))}
+                    </select>
+                  ) : long.includes(k) ? (
+                    <textarea {...props} />
+                  ) : (
+                    <input
+                      {...props}
+                      readOnly={k === "id" && !!id}
+                      type={numeric.includes(k) ? "number" : "text"}
+                      min="0"
+                      step={
+                        ["stock_quantity", "position"].includes(k) ? 1 : 0.01
+                      }
+                    />
+                  )}
+                  {hints[k] && <small>{hints[k]}</small>}
+                </label>
+              </div>
             );
           })}
         </div>
         <button>Save changes</button>
       </form>
-      {id && (!m.existing || section === "media") && (
+      {id && !row.variants && (!m.existing || section === "media") && (
         <details className="panel">
           <summary>Delete permanently</summary>
           <form action={manage.bind(null, section, id)} className="row">
