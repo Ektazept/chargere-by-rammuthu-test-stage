@@ -1,5 +1,6 @@
 "use client";
 import Link from "@/components/admin-link";
+import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   LayoutGrid,
@@ -52,7 +53,25 @@ const groups = [
     keys: ["settings", "profiles", "logs"],
   },
 ];
-export function AdminNav({
+export function AdminShell({
+  pages,
+  children,
+}: {
+  pages: Record<string, string>;
+  children: React.ReactNode;
+}) {
+  const path = usePathname();
+  if (path === "/admin/login") return children;
+  const current = path.split("/")[2] || "overview";
+  return (
+    <div className="admin">
+      <AdminNav pages={pages} current={current} />
+      <main>{children}</main>
+    </div>
+  );
+}
+
+function AdminNav({
   pages,
   current,
 }: {

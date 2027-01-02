@@ -1,4 +1,4 @@
-import { checkLayouts } from "./layouts.mjs";
+import { checkLayouts, checkSidebarNavigation } from "./layouts.mjs";
 import { promisify } from "node:util";
 import { chromium } from "playwright-core";
 import { MongoMemoryReplSet } from "mongodb-memory-server-core";
@@ -9,7 +9,9 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 import assert from "node:assert/strict";
 import sharp from "sharp";
-const SITE_URL = "http://127.0.0.1:3103";
+const production = process.env.TEST_PRODUCTION === "1";
+const port = production ? "3105" : "3103";
+const SITE_URL = "http://127.0.0.1:" + port;
 const UPLOAD_DIR = await mkdtemp(join(tmpdir(), "chargere-test-"));
 const repl = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
 const MONGODB_URI = repl.getUri("test_store");
@@ -22,7 +24,7 @@ const env = {
   SITE_URL,
   UPLOAD_DIR,
   PUBLIC_UPLOAD_DIR: join(UPLOAD_DIR, "public"),
-  LOCAL_INTEGRATION: "1",
+  LOCAL_INTEGRATION: production ? "0" : "1",
   RESEND_API_KEY: "",
   MAIL_FROM: "",
 };
@@ -39,15 +41,36 @@ try {
   }
   await setup("init");
   await setup("samples");
+  const original = { slug: "test-chargere-01" };
+  const { main_image } = await db.collection("products").findOne(original);
+  await db
+    .collection("products")
+    .updateOne(original, { $unset: { main_image: "" } });
   await setup("samples");
+  assert.ok(main_image);
+  assert.equal(
+    (await db.collection("products").findOne(original)).main_image,
+    main_image,
+  );
   assert.equal(
     await db.collection("products").countDocuments({ testFixture: true }),
-    8,
+    14,
+  );
+  assert.equal(
+    await db.collection("media").countDocuments({ testFixture: true }),
+    14,
   );
   await setup("admin");
   server = spawn(
     process.execPath,
-    ["node_modules/next/dist/bin/next", "dev", "-H", "127.0.0.1", "-p", "3103"],
+    [
+      "node_modules/next/dist/bin/next",
+      production ? "start" : "dev",
+      "-H",
+      "127.0.0.1",
+      "-p",
+      port,
+    ],
     { env, stdio: "inherit" },
   );
   for (let i = 0; i < 60; i++) {
@@ -78,10 +101,49 @@ try {
     await page.getByText("Sign in", { exact: true }).click();
   }
   await page.goto("/");
-  await page.getByText("iPhone 16 Pro (Test)").first().waitFor();
+  await page.getByText("Mint Duo (Test)").first().waitFor();
+  for (const route of ["/phones", "/accessories"]) {
+    await page.goto(route);
+    assert.equal(
+      await page.locator(".product-cards .category-preview").count(),
+      0,
+    );
+    const cards = page.locator(".product-cards .product-photo-frame img");
+    assert.equal(await cards.count(), 7);
+    await cards.evaluateAll((images) =>
+      Promise.all(
+        images.map((img) => {
+          img.loading = "eager";
+          return img.decode();
+        }),
+      ),
+    );
+  }
+  for (const url of [
+    "/phones/test-chargere-01",
+    "/accessories/test-chargere-08",
+    "/phones/test-chargere-09",
+    "/accessories/test-chargere-14",
+  ]) {
+    await page.goto(url);
+    const photo = page.locator(".zoom-open .photo");
+    await photo.scrollIntoViewIfNeeded();
+    assert.ok(
+      await photo.evaluate(async (el) => {
+        await el.decode();
+        const style = getComputedStyle(el);
+        return (
+          style.objectFit === "contain" &&
+          style.transform === "none" &&
+          el.naturalWidth > 0
+        );
+      }),
+    );
+  }
   await signIn();
   await page.waitForURL("**/admin");
   await page.locator("aside").waitFor();
+  await checkSidebarNavigation(page);
   if (process.env.CHECK_LAYOUTS) {
     await checkLayouts(
       page,
@@ -114,8 +176,17 @@ try {
   await field("main_image").selectOption(media.id);
   await field("price").fill("100");
   await field("active").check();
+  const originalNav = await page.locator("aside.staff-nav").elementHandle();
   await page.getByText("Save changes").click();
   await page.getByText("Changes saved.").waitFor();
+  assert.ok(
+    await originalNav.evaluate(
+      (el) =>
+        el === document.querySelector("aside.staff-nav") &&
+        el.checkVisibility(),
+    ),
+  );
+  console.log("Sidebar persisted after save");
   const product = await db.collection("products").findOne({ slug });
   assert.equal(product.price_visibility, false);
   await page.goto("/phones/" + slug);
@@ -268,7 +339,12 @@ try {
     (await fetch(SITE_URL + "/api/files/media/" + media.path)).status,
     404,
   );
-  assert.deepEqual(await readdir(join(UPLOAD_DIR, "public", "products")), []);
+  assert.deepEqual(
+    (await readdir(join(UPLOAD_DIR, "public", "products"))).sort(),
+    (await db.collection("media").find({ testFixture: true }).toArray())
+      .map((m) => m.path)
+      .sort(),
+  );
   assert.deepEqual(
     await readdir(join(UPLOAD_DIR, "repairs")),
     repair.attachments,

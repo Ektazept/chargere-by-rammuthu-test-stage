@@ -1,8 +1,25 @@
 import assert from "node:assert/strict";
 
-export async function checkLayouts(page, adminPaths) {
-  const failures = [];
+export async function checkSidebarNavigation(page) {
   await page.waitForLoadState("networkidle");
+  const sidebar = await page.locator("aside.staff-nav").elementHandle();
+  await sidebar.evaluate((el) => {
+    el.scrollTop = 95;
+  });
+  const scroll = await sidebar.evaluate((el) => el.scrollTop);
+  assert.ok(scroll > 0);
+  async function checkSidebar() {
+    assert.deepEqual(
+      await sidebar.evaluate((el) => [
+        el === document.querySelector("aside.staff-nav"),
+        el.scrollTop,
+        el.getBoundingClientRect().top,
+        getComputedStyle(el).position,
+        el.checkVisibility(),
+      ]),
+      [true, scroll, 0, "fixed", true],
+    );
+  }
   await page.route(
     "**/admin/products**",
     async (route) => {
@@ -13,12 +30,41 @@ export async function checkLayouts(page, adminPaths) {
   );
   await page.locator('aside a[href="/admin/products"]').click();
   await page
-    .locator(".route-pending")
+    .locator(".route-pending, .admin-loading, .product-record")
+    .first()
     .waitFor({ state: "attached", timeout: 3000 });
+  await checkSidebar();
   await page.waitForURL("**/admin/products");
   await page.locator(".product-record").first().waitFor();
   await page.locator(".route-pending").waitFor({ state: "detached" });
-  console.log("Slow navigation feedback passed");
+  await checkSidebar();
+  await page
+    .locator('aside a[aria-current="page"][href="/admin/products"]')
+    .waitFor();
+  await page.locator('main a[href="/admin/products/new"]').click();
+  await page.locator('main input[name="name"]').waitFor();
+  await checkSidebar();
+  await page.getByText("Back to list", { exact: false }).click();
+  await page.locator(".product-record").first().waitFor();
+  await checkSidebar();
+  await page.locator("main input[name=q]").fill("iphone");
+  await page.getByRole("button", { name: "Filter", exact: true }).click();
+  await page.waitForURL(/q=iphone/);
+  await page.locator(".product-record").first().waitFor();
+  await checkSidebar();
+  await page.locator(".product-record a").first().click();
+  await page.locator(".stock-actions").waitFor();
+  await checkSidebar();
+  await page.goBack();
+  await page.locator(".product-record").first().waitFor();
+  await checkSidebar();
+  console.log(
+    "Persistent sidebar, slow navigation, add, filter, stock and back passed",
+  );
+}
+
+export async function checkLayouts(page, adminPaths) {
+  const failures = [];
   const widths = [
     320, 360, 390, 480, 600, 760, 768, 820, 1024, 1051, 1280, 1440, 1920, 2560,
   ];

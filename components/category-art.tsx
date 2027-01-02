@@ -22,7 +22,7 @@ export function CategoryArt({
   );
   return illustration ? (
     <figure className="category-preview">
-      {art}
+      <div className="illustration-frame">{art}</div>
       <figcaption>Category illustration</figcaption>
     </figure>
   ) : (

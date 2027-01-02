@@ -1,12 +1,12 @@
 import { Suspense } from "react";
 import { AdminLoading } from "@/components/admin-loading";
-import { AdminNav } from "@/components/admin-nav";
+
 import { Inventory } from "@/components/inventory";
-import "./admin.css";
+
 import Link from "@/components/admin-link";
 import { notFound, redirect } from "next/navigation";
 import { ready, type Query } from "@/lib/db";
-import { access } from "@/lib/access";
+import { adminViewer } from "@/lib/admin-viewer";
 import { authenticate } from "@/lib/auth";
 import { modules } from "@/lib/modules";
 import { label } from "@/lib/common";
@@ -29,7 +29,7 @@ export const dynamic = "force-dynamic";
 async function RepairNotice({
   user,
 }: {
-  user: Awaited<ReturnType<typeof access>>;
+  user: Awaited<ReturnType<typeof adminViewer>>;
 }) {
   if (!user?.can("repairs")) return null;
   const count = await user.db
@@ -103,7 +103,7 @@ export default async function Admin({
       </main>
     );
   const resetToken = typeof q.token === "string" ? q.token : "";
-  const user = await access();
+  const user = await adminViewer();
   if (key === "reset" && (user || resetToken))
     return (
       <form className="login stack" action={authenticate}>
@@ -133,71 +133,58 @@ export default async function Admin({
     notFound();
   const title = key ? modules[key].title || label(key) : "Overview";
   return (
-    <div className="admin">
-      <AdminNav
-        current={key || "overview"}
-        pages={{
-          overview: "Overview",
-          ...Object.fromEntries(
-            Object.entries(modules)
-              .filter(([, m]) => user.can(m.area))
-              .map(([k, m]) => [k, m.title || label(k)]),
-          ),
-        }}
-      />
-      <main>
-        <div className="between">
-          <Link href="/admin">Admin / {title}</Link>
-          <Suspense fallback={null}>
-            <RepairNotice user={user} />
-          </Suspense>
-          <details>
-            <summary>
-              {user.profile.name} · {user.profile.role}
-            </summary>
-            <form className="row" action={authenticate}>
-              <Link href="/admin/reset">Change password</Link>
-              <button name="action" value="logout">
-                Sign out
-              </button>
-            </form>
-          </details>
-        </div>
-        <h1>{title}</h1>
-        {q.saved && (
-          <div className="info" role="status">
-            Changes saved.
-          </div>
-        )}
-        {q.error && (
-          <p className="accent" role="alert">
-            {q.error === "cleanup"
-              ? "Metadata deleted. Storage cleanup failed."
-              : q.error === "invalid"
-                ? "Check required fields, links, JSON and numeric values."
-                : "Unable to save. Check references, duplicates, permissions or concurrent changes."}
-          </p>
-        )}
-        <Suspense
-          key={JSON.stringify([path, q])}
-          fallback={<AdminLoading title={title} editor={!!id} />}
-        >
-          <div className="admin-content">
-            {key === "inventory" ? (
-              <Inventory id={id} q={q} />
-            ) : key ? (
-              <Manager
-                section={key}
-                id={id}
-                q={q}
-                canUpload={user.can("media")}
-              />
-            ) : (
-              <Overview can={user.can} />
-            )}
-          </div>
+    <>
+      <div className="between">
+        <Link href="/admin">Admin / {title}</Link>
+        <Suspense fallback={null}>
+          <RepairNotice user={user} />
         </Suspense>
-      </main>
-    </div>
+        <details>
+          <summary>
+            {user.profile.name} · {user.profile.role}
+          </summary>
+          <form className="row" action={authenticate}>
+            <Link href="/admin/reset">Change password</Link>
+            <button name="action" value="logout">
+              Sign out
+            </button>
+          </form>
+        </details>
+      </div>
+      <h1>{title}</h1>
+      {q.saved && (
+        <div className="info" role="status">
+          Changes saved.
+        </div>
+      )}
+      {q.error && (
+        <p className="accent" role="alert">
+          {q.error === "cleanup"
+            ? "Metadata deleted. Storage cleanup failed."
+            : q.error === "invalid"
+              ? "Check required fields, links, JSON and numeric values."
+              : "Unable to save. Check references, duplicates, permissions or concurrent changes."}
+        </p>
+      )}
+      <Suspense
+        key={JSON.stringify([path, q])}
+        fallback={<AdminLoading title={title} editor={!!id} />}
+      >
+        <div className="admin-content">
+          {key === "inventory" ? (
+            <Inventory id={id} q={q} />
+          ) : key ? (
+            <Manager
+              section={key}
+              id={id}
+              q={q}
+              canUpload={user.can("media")}
+            />
+          ) : (
+            <Overview can={user.can} />
+          )}
+        </div>
+      </Suspense>
+    </>
   );
 }

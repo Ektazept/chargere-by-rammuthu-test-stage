@@ -10,7 +10,7 @@ Set `SITE_URL=http://localhost:3000`. Use this exact origin in the browser becau
 
 1. Run `npm run db:init` to create indexes and seed the initial business content. Existing content with the same kind and slug is preserved.
 2. Run `npm run admin:create` from a terminal. Enter the owner's email and a unique password of 12–128 characters. Password input is hidden. For noninteractive setup provide ADMIN_EMAIL and ADMIN_PASSWORD to this command only. It creates a new Super Admin and never overwrites an existing account.
-3. Optionally run `npm run db:samples` on a test database to add eight published test listings. Run `npm run db:clean-samples` to delete tagged samples with no stock tracking. Tracked samples keep their history. Hide those products using the Active switch. Use a separate database for production.
+3. Optionally run `npm run db:samples` on a test database to add 14 published test listings with individual generated product images. Repeating the command restores missing sample photos and preserves assigned ones. Run `npm run db:clean-samples` to delete tagged samples with no stock tracking. Tracked samples keep their history. Sample images stay in the media library in case other listings use them. Hide those products using the Active switch. Use a separate database for production.
 4. Run `npm run dev`. Sign in at http://localhost:3000/admin/login. Add additional staff through Admin users. Set each role and enable Active. A profile change invalidates that user's previous sessions.
 
 Without a connection string the public site shows initial business information with an empty catalogue. Sign-in and repair submission require MongoDB. Previous accounts, records and files are not imported automatically.

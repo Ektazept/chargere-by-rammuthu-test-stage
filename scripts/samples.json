@@ -9,7 +9,8 @@
     "colour": "Natural Titanium",
     "specifications": {
       "Connector": "USB-C"
-    }
+    },
+    "main_image": "026e90fd-8466-4b69-96ef-5ec888e3f6cb"
   },
   {
     "slug": "test-chargere-02",
@@ -21,7 +22,8 @@
     "colour": "Titanium Black",
     "specifications": {
       "Stylus": "S Pen"
-    }
+    },
+    "main_image": "8412939b-ee64-4ce4-b48a-2b4dff0c44da"
   },
   {
     "slug": "test-chargere-03",
@@ -33,7 +35,8 @@
     "colour": "White Titanium",
     "specifications": {
       "Connector": "USB-C"
-    }
+    },
+    "main_image": "5f1f59a6-7366-410e-892d-056824a9648d"
   },
   {
     "slug": "test-chargere-04",
@@ -45,7 +48,8 @@
     "colour": "Graphite",
     "specifications": {
       "Display": "11 inches"
-    }
+    },
+    "main_image": "312e1361-2a3d-4632-abea-a55f441fd1a7"
   },
   {
     "slug": "test-chargere-05",
@@ -57,7 +61,8 @@
     "colour": "White",
     "specifications": {
       "Includes": "Adapter and cable"
-    }
+    },
+    "main_image": "87ceebcf-9890-42b3-bcad-866d5c057101"
   },
   {
     "slug": "test-chargere-06",
@@ -69,7 +74,8 @@
     "colour": "Black",
     "specifications": {
       "Fit": "Over-ear"
-    }
+    },
+    "main_image": "a3e9c3e4-90c4-4132-acb6-41b562d3141f"
   },
   {
     "slug": "test-chargere-07",
@@ -81,7 +87,8 @@
     "colour": "White",
     "specifications": {
       "Connector": "USB-C"
-    }
+    },
+    "main_image": "77ab74da-f60f-48d5-8d6f-74773a3c6881"
   },
   {
     "slug": "test-chargere-08",
@@ -93,6 +100,85 @@
     "colour": "Black",
     "specifications": {
       "Fit": "Over-ear"
-    }
+    },
+    "main_image": "fd747bee-21f8-4fce-9306-3d4b6243d0b2"
+  },
+  {
+    "slug": "test-chargere-09",
+    "sku": "TEST-CHARGERE-09",
+    "category": "android",
+    "name": "Mint Duo (Test)",
+    "model": "Mint Duo",
+    "storage": "128 GB",
+    "colour": "Mint",
+    "specifications": {
+      "Camera": "Dual rear cameras"
+    },
+    "main_image": "47a9b62e-22ff-4137-bab7-881dc368da2e"
+  },
+  {
+    "slug": "test-chargere-10",
+    "sku": "TEST-CHARGERE-10",
+    "category": "android",
+    "name": "Ocean Blue 5G (Test)",
+    "model": "Ocean Blue 5G",
+    "storage": "256 GB",
+    "colour": "Midnight Blue",
+    "specifications": {
+      "Network": "5G"
+    },
+    "main_image": "1ea310a2-7e7f-45a1-860a-0d689f07094d"
+  },
+  {
+    "slug": "test-chargere-11",
+    "sku": "TEST-CHARGERE-11",
+    "category": "tablets",
+    "name": "Violet Tab (Test)",
+    "model": "Violet Tab",
+    "storage": "128 GB",
+    "colour": "Lavender",
+    "specifications": {
+      "Display": "11 inches"
+    },
+    "main_image": "b62e49a7-8c48-430d-9bf5-b25401a60186"
+  },
+  {
+    "slug": "test-chargere-12",
+    "sku": "TEST-CHARGERE-12",
+    "category": "audio",
+    "name": "Cloud Wireless Earbuds (Test)",
+    "model": "Cloud Wireless Earbuds",
+    "storage": null,
+    "colour": "White",
+    "specifications": {
+      "Includes": "Charging case"
+    },
+    "main_image": "b2a19661-bdd5-41cf-84f0-daf0470122c1"
+  },
+  {
+    "slug": "test-chargere-13",
+    "sku": "TEST-CHARGERE-13",
+    "category": "accessories",
+    "name": "Pocket Power Bank (Test)",
+    "model": "Pocket Power Bank",
+    "storage": null,
+    "colour": "Graphite",
+    "specifications": {
+      "Capacity": "10,000 mAh"
+    },
+    "main_image": "d3280945-f5ed-48ad-9eca-8f3958f99ea6"
+  },
+  {
+    "slug": "test-chargere-14",
+    "sku": "TEST-CHARGERE-14",
+    "category": "audio",
+    "name": "Pulse Portable Speaker (Test)",
+    "model": "Pulse Portable Speaker",
+    "storage": null,
+    "colour": "Coral",
+    "specifications": {
+      "Connection": "Bluetooth"
+    },
+    "main_image": "dd95d2f7-5f7d-480d-9bfa-fee983223c90"
   }
 ]

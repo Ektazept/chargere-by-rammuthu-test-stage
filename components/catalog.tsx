@@ -96,13 +96,15 @@ export function Cards({ items, phone }: { items: Product[]; phone: string }) {
           <article className="panel lift">
             <Link href={"/" + p.product_type + "/" + p.slug}>
               {p.photo ? (
-                <Image
-                  src={asset(p.photo)}
-                  width={400}
-                  height={400}
-                  className="photo"
-                  alt={p.name}
-                />
+                <div className="product-photo-frame">
+                  <Image
+                    src={asset(p.photo)}
+                    width={400}
+                    height={400}
+                    className="photo"
+                    alt={p.name}
+                  />
+                </div>
               ) : (
                 <CategoryArt slug={p.category} illustration />
               )}

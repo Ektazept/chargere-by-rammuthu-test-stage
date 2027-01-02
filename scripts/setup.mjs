@@ -1,3 +1,5 @@
+import { mkdir, copyFile, stat, constants } from "node:fs/promises";
+import { join } from "node:path";
 import { MongoClient } from "mongodb";
 import { createServer } from "node:http";
 import { randomUUID } from "node:crypto";
@@ -209,6 +211,41 @@ try {
         .findOne({ kind: "categories", slug: category });
       if (!c) throw Error("Run npm run db:init first.");
       const now = new Date().toISOString();
+      if (sample.main_image) {
+        const id = z.uuid().parse(sample.main_image);
+        const dir = join(
+          process.env.PUBLIC_UPLOAD_DIR || "./public/uploads",
+          "products",
+        );
+        const path = "products-" + id + ".webp";
+        const dest = join(dir, path);
+        await mkdir(dir, { recursive: true });
+        try {
+          await copyFile(
+            new URL("./sample-images/" + id + ".webp", import.meta.url),
+            dest,
+            constants.COPYFILE_EXCL,
+          );
+        } catch (error) {
+          if (error.code !== "EEXIST") throw error;
+        }
+        await db.collection("media").updateOne(
+          { id },
+          {
+            $setOnInsert: {
+              id,
+              path,
+              name: sample.name + " illustration.webp",
+              folder: "products",
+              bytes: (await stat(dest)).size,
+              mime: "image/webp",
+              created_at: now,
+              testFixture: true,
+            },
+          },
+          { upsert: true },
+        );
+      }
       await db.collection("products").updateOne(
         { slug: sample.slug },
         {
@@ -229,6 +266,19 @@ try {
         },
         { upsert: true },
       );
+      if (sample.main_image) {
+        await db
+          .collection("products")
+          .updateOne(
+            {
+              slug: sample.slug,
+              sku: sample.sku,
+              testFixture: true,
+              main_image: { $in: [null, ""] },
+            },
+            { $set: { main_image: sample.main_image } },
+          );
+      }
     }
     console.log("Sample listings ready.");
   } else if (mode === "clean-samples") {

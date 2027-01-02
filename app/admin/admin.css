@@ -338,10 +338,9 @@
 }
 .product-record {
   display: grid;
-  grid-template-columns: 20px minmax(0, 2fr) minmax(0, 1.4fr) minmax(
-      0,
-      1.4fr
-    ) 84px 110px 68px;
+  grid-template-columns:
+    20px minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 1.4fr)
+    84px 110px 68px;
   align-items: center;
   gap: 12px;
   font-size: 14px;
@@ -417,7 +416,7 @@
   cursor: progress;
 }
 .admin:has(.route-pending)::after,
-.admin-loading::before {
+.admin:has(.admin-loading)::after {
   content: "";
   position: fixed;
   z-index: 30;
@@ -531,8 +530,31 @@
   .admin-loading i,
   .admin-content,
   .admin-loading,
-  .admin-loading::before,
+  .admin:has(.admin-loading)::after,
   .admin:has(.route-pending)::after {
     animation: none;
+  }
+}
+
+@media (min-width: 761px) {
+  .admin {
+    --rail-width: 252px;
+    grid-template-columns: var(--rail-width) minmax(0, 1fr);
+  }
+  .admin .staff-nav {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--rail-width);
+    height: 100dvh;
+    overscroll-behavior: contain;
+    overflow-anchor: none;
+    z-index: 10;
+  }
+  .admin main {
+    grid-column: 2;
+  }
+  .admin:has(.route-pending)::after,
+  .admin:has(.admin-loading)::after {
+    left: var(--rail-width);
   }
 }
